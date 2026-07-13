@@ -16,7 +16,9 @@ For **why** any of this is the way it is, see [[Key-Learnings]] and the [[Decisi
 | Region | `eu-west-2` |
 | State bucket | `ops-terraform-state-<AWS_ACCOUNT_ID>` |
 | State locking | S3 native (`use_lockfile = true`, TF 1.10.5) |
-| GitHub org | `Property-Data-Trust-Framework` |
+| GitHub org | `OpenPropertyDataAssociation` |
+
+> **Docs backup:** this wiki is the canonical documentation and is itself a git repo — `git clone https://github.com/OpenPropertyDataAssociation/opda-ops.wiki.git` is a complete backup/restore mechanism. There is no separate seed copy (`wiki-seed/` was retired 2026-07-13).
 
 ---
 
@@ -118,7 +120,7 @@ Then populate `.env.dev` from the example file. **Auto-resolved from AWS** by `s
 Then run:
 
 ```
-source opda-ops/scripts/.env.dev && ./opda-ops/scripts/setup-github-env.sh --repo Property-Data-Trust-Framework/opda-lr-facade --env dev --no-submodules
+source opda-ops/scripts/.env.dev && ./opda-ops/scripts/setup-github-env.sh --repo OpenPropertyDataAssociation/opda-lr-facade --env dev --no-submodules
 ```
 
 The script prints what it resolved from AWS and what it read from the env file before setting anything — eyeball it before letting it write.
@@ -350,8 +352,8 @@ The table itself is created via Terraform `data` source and IAM permits `dynamod
 ## OS API key (`opda-os-api`) wiring
 
 ```
-gh secret set OS_API_KEY --body "<key>" --env dev --repo Property-Data-Trust-Framework/opda-os-api
-gh variable set OS_API_BASE_URL --body "https://api.os.uk/" --env dev --repo Property-Data-Trust-Framework/opda-os-api
+gh secret set OS_API_KEY --body "<key>" --env dev --repo OpenPropertyDataAssociation/opda-os-api
+gh variable set OS_API_BASE_URL --body "https://api.os.uk/" --env dev --repo OpenPropertyDataAssociation/opda-os-api
 ```
 
 Verify the key independently before involving the OPDA stack — a standalone Bruno collection that hits `api.os.uk` directly with the key is kept for this.
