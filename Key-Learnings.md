@@ -232,7 +232,7 @@ The push order across repos is load-bearing:
 3. opda-lr-facade / etc.  → consumes the above; pipeline applies the stack
 ```
 
-Why: per-API repos consume `opda-shared-infra` modules via `git::https://github.com/OpenPropertyDataAssociation/opda-shared-infra.git//modules/<name>?ref=main`. If a per-API repo plans against a `ref=main` that's behind the local copy, it errors with `Unsupported argument` on whichever variable was just added. Push shared-infra first.
+Why: per-API repos consume `opda-shared-infra` modules via `git::https://github.com/Property-Data-Trust-Framework/opda-shared-infra.git//modules/<name>?ref=main`. If a per-API repo plans against a `ref=main` that's behind the local copy, it errors with `Unsupported argument` on whichever variable was just added. Push shared-infra first.
 
 | Pitfall | Notes |
 |---|---|

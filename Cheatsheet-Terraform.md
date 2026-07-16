@@ -11,10 +11,10 @@ environment does **not** delete the GitHub Actions role.
 cd opda-lr-facade/terraform/iam && terraform init -backend-config="key=opda-lr-facade/iam/terraform.tfstate"
 
 # Plan — should show only the github_actions role + its inline policy being created (+)
-TF_VAR_name=opda-lr-facade TF_VAR_github_repo=OpenPropertyDataAssociation/opda-lr-facade terraform plan
+TF_VAR_name=opda-lr-facade TF_VAR_github_repo=Property-Data-Trust-Framework/opda-lr-facade terraform plan
 
 # Apply (after reviewing the plan)
-TF_VAR_name=opda-lr-facade TF_VAR_github_repo=OpenPropertyDataAssociation/opda-lr-facade terraform apply
+TF_VAR_name=opda-lr-facade TF_VAR_github_repo=Property-Data-Trust-Framework/opda-lr-facade terraform apply
 
 # Verify the role exists post-apply
 aws iam get-role --role-name opda-lr-facade-github-actions --query "Role.{Name:RoleName,Trust:AssumeRolePolicyDocument}" --output json
