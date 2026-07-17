@@ -47,8 +47,10 @@ Two independent layers:
   enforcement) against the stub; only the trust anchor is weakened, and only to
   sandbox grade. Hardening options are documented in the stub README.
 - PDI / ViewMyChain / Sprift authenticate us via Raidiam and cannot be decoupled
-  unilaterally — under DISCONNECTED_MODE their features run on fixtures; connected
-  deployments keep live partner calls until the Raidiam client registration lapses.
+  unilaterally — the BFF therefore mints partner tokens from a separate
+  `PARTNER_TOKEN_ENDPOINT` (pinned to Raidiam) so partner features survive the stub
+  switch; they run on fixtures under DISCONNECTED_MODE and die naturally when the
+  Raidiam registration/certs lapse.
 - Smoove event simulation (webhooks) inherently needs the live Smoove service;
   disconnected demos replay whatever events are already stored.
 - The `/auth` route is public (via the shared proxy): possessing a registered
@@ -56,3 +58,6 @@ Two independent layers:
   BYPASS_AUTH demo mode, with better ergonomics and audit logging.
 - One issuer URL for every consumer: `https://dev.api.smartpropdata.org.uk/auth`
   (authorizers reach it via NAT exactly as they reached Raidiam).
+- **Fully reversible per repo** while the Raidiam registrations + transport certs
+  remain valid — the operational switch matrix (all three modes, both directions,
+  hostname trap, prerequisites) lives in [[Runbook]] § "Auth modes".

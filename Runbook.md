@@ -158,6 +158,14 @@ REPO=opda-<api>   # e.g. REPO=opda-epc-api
 
    > **`keys/server/tls/`** — not needed for shared-proxy APIs (all APIs live under `dev.api.smartpropdata.org.uk` which has a wildcard Let's Encrypt cert managed by the shared proxy). Only populate this folder if you are setting up a standalone API with its own custom domain.
 
+   > **Bootstrapping under STUB auth (after the Raidiam sandbox shutoff, ~2026-08 onwards)** —
+   > the Raidiam portal steps above become impossible; none of them are needed:
+   > - `OAUTH_ISSUER` = `https://dev.api.smartpropdata.org.uk/auth` (instead of the Raidiam default in `setup-github-env.sh`).
+   > - Server transport cert/key + signing key: **any parseable PEM works as a placeholder** (copy from an existing repo, expired is fine) — the authorizer only *loads* them; the stub never requests a client cert and ignores assertion signatures. `OAUTH_CLIENT_ID` likewise: any non-empty string.
+   > - `PROVENANCE_SIGNING_KID`: self-chosen (any string) with a self-generated dataprov key — signing still works; only Raidiam-hosted JWKS *discovery* is lost. Or leave empty to disable signing.
+   > - **Add the new API's scope to the stub's client registry** — consumers can only mint scopes they're registered for: re-apply `opda-ops/terraform/auth-stub/` with the new scope appended to the relevant clients in `TF_VAR_clients_json`, then bump the Lambda config (registry is cached at cold start — see the auth-stub README).
+   > - Bruno: use the scaffolded `stub-auth` environment (`clientId: bruno`) instead of `aws`.
+
 3. Normalise the GUID-named cert files to canonical names:
    ```bash
    cd $REPO && ./scripts/normalise-certs.sh
@@ -360,9 +368,78 @@ Verify the key independently before involving the OPDA stack — a standalone Br
 
 ---
 
+## Auth modes — switching between Raidiam, the auth stub, and disconnected
+
+Since ADR-0012 the platform has three auth states, switched **per repo** with GitHub
+Actions variables. Nothing else changes between them — no code, no certs, no
+terraform edits. **Every variable is read at deploy time: a flip does nothing until
+the repo redeploys** — `gh workflow run Deploy --repo Property-Data-Trust-Framework/<repo>`
+(workflow_dispatch, enabled 2026-07-16; no commit needed) or an empty commit + push.
+
+| Mode | `OAUTH_ISSUER` (10 API repos) | `OPDA_TOKEN_ENDPOINT` (demo-bff only) | `DISCONNECTED_MODE` | Security |
+|---|---|---|---|---|
+| **Raidiam** (original) | `https://auth.directory.pdtf.raidiam.io` | `https://matls-auth.directory.pdtf.raidiam.io/token` | `false` | Real: Raidiam-minted tokens, introspection, cert binding when `cnf` returned |
+| **Auth stub** (normal state since 2026-07) | `https://dev.api.smartpropdata.org.uk/auth` | `https://dev.api.smartpropdata.org.uk/auth/token` | `false` | Real: stub-minted tokens, RFC 7662 introspection, scope enforcement. No `cnf` ⇒ cert binding self-disables |
+| **Disconnected** (break-glass) | (ignored) | (ignored) | `true` | None: authorizer bypassed (injects `land-registry` scope); BFF skips minting and serves fixture data for unreachable upstreams |
+
+**Hostname trap:** the Raidiam *issuer* is `auth.directory…` but the BFF *token
+endpoint* is the mTLS variant `matls-auth.directory…/token`. The stub has no such
+split — one host for both.
+
+### Switch to the stub
+
+```bash
+for r in <api repos>; do gh variable set OAUTH_ISSUER --body "https://dev.api.smartpropdata.org.uk/auth" --env dev --repo Property-Data-Trust-Framework/$r; done
+gh variable set OPDA_TOKEN_ENDPOINT --body "https://dev.api.smartpropdata.org.uk/auth/token" --env dev --repo Property-Data-Trust-Framework/opda-demo-bff
+# then redeploy each flipped repo (empty commit) — canary one API first, Bruno-verify with the stub-auth environment
+```
+
+Requires: the auth stub applied (`opda-ops/terraform/auth-stub/`, one-time) and the
+shared proxy running an image with the `/auth` tokenless exemption (2026-07 onwards).
+
+### Switch back to Raidiam
+
+```bash
+for r in <api repos>; do gh variable set OAUTH_ISSUER --body "https://auth.directory.pdtf.raidiam.io" --env dev --repo Property-Data-Trust-Framework/$r; done
+gh variable set OPDA_TOKEN_ENDPOINT --body "https://matls-auth.directory.pdtf.raidiam.io/token" --env dev --repo Property-Data-Trust-Framework/opda-demo-bff
+# then redeploy each flipped repo; DISCONNECTED_MODE must be false (it overrides everything)
+```
+
+**Raidiam-side prerequisites — the flip only works while these still hold:**
+
+1. **Client registrations still exist** in the Raidiam directory (each API's own
+   registration/client-ID/signing key, plus the shared consumer identity used by the
+   BFF and Bruno). If OPDA's sandbox participation is wound down, these vanish.
+2. **Raidiam-issued transport certs have not expired** — the authorizer presents one
+   for mTLS introspection; the BFF presents one to the `matls-` token endpoint. Once
+   they lapse, Raidiam mode is unrecoverable without re-onboarding ("Migrating an API
+   to a different Raidiam organisation" above); the stub is the insurance against
+   exactly this.
+
+`OAUTH_CLIENT_ID`, all cert secrets, and `CA_TRUSTED_LIST` are mode-independent —
+never touched by a switch. The stub ignores what it doesn't need. Bruno mirrors the
+three modes as environments: `aws` (Raidiam), `stub-auth`, `disconnected`.
+
+**Stub registry gotcha:** `/opda/auth-stub/clients` must be keyed by the client_id
+values consumers actually SEND — the BFF sends its Raidiam relying-party URL
+(`https://rp.directory.pdtf.raidiam.io/openid_relying_party/…`, the `OPDA_CLIENT_ID`
+variable), Bruno sends `bruno`. Registering a friendly name the client never sends ⇒
+`invalid_client` ⇒ BFF 502s everywhere. The stub Lambda caches the registry at cold
+start — after changing it, bump the function config to force a reload
+(`aws lambda update-function-configuration --function-name opda-auth-stub --description "refresh $(date +%s)"`).
+
+**Partner tokens are mode-independent:** the BFF's VMC/PDI/Sprift clients mint from
+`PARTNER_TOKEN_ENDPOINT` (default: the Raidiam `matls-` token endpoint) regardless of
+`OPDA_TOKEN_ENDPOINT` — partners introspect against Raidiam, so a stub token means
+nothing to them. Partner features therefore keep working under stub auth exactly as
+long as the Raidiam registration/certs live, and degrade to fixtures under
+`DISCONNECTED_MODE` after that.
+
+---
+
 ## BYPASS_AUTH escape hatch
 
-Useful only during initial bootstrap, before Raidiam certs are wired. **Default is `false` and should stay that way for any production-bound deploy.**
+Useful only during initial bootstrap, before Raidiam certs are wired. **Default is `false` and should stay that way for any production-bound deploy.** Since ADR-0012, `DISCONNECTED_MODE` (see "Auth modes" above) is the supported way to run without auth — it implies bypass and adds BFF fixture fallback; `BYPASS_AUTH` remains as the lower-level knob.
 
 - GitHub Actions variable: `BYPASS_AUTH=true`
 - Bruno `bearerToken` can be any non-empty string (API GW still requires the header to be present)
