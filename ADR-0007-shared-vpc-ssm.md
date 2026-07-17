@@ -5,7 +5,7 @@
 
 ## Context
 
-Under the per-API stack model ([[ADR-0001-per-api-self-contained-stacks|ADR-0001]])
+Under the per-API stack model ([[ADR-0001|ADR-0001-per-api-self-contained-stacks]])
 each API provisioned its own VPC, subnets, NAT, and VPC endpoints. That duplicated
 networking across every repo, multiplied cost, and made per-API IAM carry full
 VPC-lifecycle permissions.

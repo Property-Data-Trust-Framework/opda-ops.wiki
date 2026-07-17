@@ -15,9 +15,9 @@ Distilled from the project's working notes and deployment history (covering work
 ## System architecture
 
 The architecture and its evolution (per-API stacks → shared NLB/proxy → ALB-native
-mTLS) is recorded in the ADRs: [[ADR-0001-per-api-self-contained-stacks|ADR-0001]],
-[[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]],
-[[ADR-0003-alb-native-mtls-regional-apigw|ADR-0003]]. Cost went from ~$174/month per
+mTLS) is recorded in the ADRs: [[ADR-0001|ADR-0001-per-api-self-contained-stacks]],
+[[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]],
+[[ADR-0003|ADR-0003-alb-native-mtls-regional-apigw]]. Cost went from ~$174/month per
 environment (7 per-API stacks) to ~$44/month flat after consolidation. What stays here
 is the practical reference for *adding* an API.
 
@@ -37,7 +37,7 @@ Pipeline skeleton for new .NET APIs: `opda-ops/templates/dotnet/deploy.yml` — 
 
 ### .NET Lambda packaging pitfalls
 
-> Packaging *decision* (why `provided:al2023` self-contained): [[ADR-0009-container-lambda-packaging|ADR-0009]]. The traps below are what bit us on the way there.
+> Packaging *decision* (why `provided:al2023` self-contained): [[ADR-0009|ADR-0009-container-lambda-packaging]]. The traps below are what bit us on the way there.
 
 The .NET Lambdas all run as containers off `provided:al2023` with self-contained single-file publish. The path to "working" was non-obvious — every base-image option except this one fails in a different way.
 
@@ -56,7 +56,7 @@ The .NET Lambdas all run as containers off `provided:al2023` with self-contained
 
 ## Go Lambda packaging (`opda-lr-facade`, authorizer)
 
-> Packaging *decision*: [[ADR-0009-container-lambda-packaging|ADR-0009]].
+> Packaging *decision*: [[ADR-0009|ADR-0009-container-lambda-packaging]].
 
 Both Go Lambdas run from `FROM scratch` with a binary named `bootstrap`. Two recurring traps:
 
@@ -72,7 +72,7 @@ Both Go Lambdas run from `FROM scratch` with a binary named `bootstrap`. Two rec
 ## Raidiam OAuth (`private_key_jwt` with RS256)
 
 > The *decisions* — `private_key_jwt` + RS256, and the cert-separation rule — are
-> [[ADR-0005-private-key-jwt-rs256|ADR-0005]] and [[ADR-0004-public-ca-server-cert|ADR-0004]].
+> [[ADR-0005|ADR-0005-private-key-jwt-rs256]] and [[ADR-0004|ADR-0004-public-ca-server-cert]].
 > Below is the runtime reference and the recurring traps.
 
 ### Discovery & portal reference
@@ -102,7 +102,7 @@ Onboarding files: `.key` → SSM `transport_key` and `private_key_jwt` signing; 
 
 ### Cert pairs and identities
 
-Three completely separate cert/key pairs, distinct purposes, distinct SSM parameters. Confusing them costs hours. (Decision on which cert is used where: [[ADR-0004-public-ca-server-cert|ADR-0004]].)
+Three completely separate cert/key pairs, distinct purposes, distinct SSM parameters. Confusing them costs hours. (Decision on which cert is used where: [[ADR-0004|ADR-0004-public-ca-server-cert]].)
 
 | Cert pair | `keys/` path | Used for | GitHub secret | SSM parameter |
 |---|---|---|---|---|
@@ -142,7 +142,7 @@ Recurring traps:
 
 ## mTLS proxy / NLB (ECS Fargate)
 
-> Enforcement *decision* (`VerifyClientCertIfGiven`, mTLS-at-edge): [[ADR-0011-security-model-mtls-oauth-introspection|ADR-0011]]. Server-cert separation: [[ADR-0004-public-ca-server-cert|ADR-0004]].
+> Enforcement *decision* (`VerifyClientCertIfGiven`, mTLS-at-edge): [[ADR-0011|ADR-0011-security-model-mtls-oauth-introspection]]. Server-cert separation: [[ADR-0004|ADR-0004-public-ca-server-cert]].
 
 | Pitfall | Root cause | Fix |
 |---|---|---|
@@ -188,7 +188,7 @@ Operational requirement: Bruno **developer mode** does **not** persist between s
 
 ## IAM
 
-> Topology *decision* (per-repo role, OIDC, shared across envs): [[ADR-0010-github-oidc-aws-auth|ADR-0010]].
+> Topology *decision* (per-repo role, OIDC, shared across envs): [[ADR-0010|ADR-0010-github-oidc-aws-auth]].
 
 | Pitfall | Notes |
 |---|---|
@@ -245,7 +245,7 @@ Why: per-API repos consume `opda-shared-infra` modules via `git::https://github.
 ## Shared VPC
 
 The shared-VPC architecture (one VPC published to SSM, replacing per-API VPCs;
-migrated 2026-04-21) is recorded in [[ADR-0007-shared-vpc-ssm|ADR-0007]] — including
+migrated 2026-04-21) is recorded in [[ADR-0007|ADR-0007-shared-vpc-ssm]] — including
 the five SSM outputs, the `name_prefix` convention, and the NLB name-length headroom
 for ephemeral environments. Assume the post-migration shape for all new work.
 
@@ -278,7 +278,7 @@ The toolchain is in `opda-ops/templates/dotnet/scripts/` (and copied into each A
 ## Shared proxy — Bruno collection hygiene
 
 All 7 APIs share a single endpoint (`dev.api.smartpropdata.org.uk`). The proxy
-routes purely by path prefix ([[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]]), so **any Bruno request in any collection that
+routes purely by path prefix ([[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]]), so **any Bruno request in any collection that
 happens to share a prefix with a live API will silently succeed against the
 wrong backend** — no 404, no error, nothing to indicate the mismatch.
 
@@ -298,7 +298,7 @@ in `opda-council-tax-api/bruno/`. Testing it returned 200 — but it was hitting
 
 ## API versioning (Raidiam discovery requirement)
 
-> Versioning *convention decision*: [[ADR-0008-api-versioning|ADR-0008]]. The mapping
+> Versioning *convention decision*: [[ADR-0008|ADR-0008-api-versioning]]. The mapping
 > below is the live reference of the deployed paths vs the Raidiam portal registrations.
 
 All APIs are versioned. Raidiam's portal generates discovery endpoint URLs from a baseUrl + version + a predefined path template per API family. **Versioning is already applied in code** — the live paths below are what each service serves today; the right-hand column tracks the Raidiam portal registration, which is still pending for the newer APIs.
@@ -349,7 +349,7 @@ The `.NET` APIs all use a plain `/v1/` prefix (Option A). The facade uses the fu
 
 ## How we improved on the Raidiam reference
 
-For context when reading the reference codebase (`opda-lr-facade/raidiam/`), these are areas where our setup is deliberately tighter. When adopting Raidiam patterns wholesale, double-check none of these regressions creep back in. Several of these are recorded as decisions — see [[ADR-0004-public-ca-server-cert|ADR-0004]], [[ADR-0006-provenance-rsa-sha256-jcs|ADR-0006]], [[ADR-0010-github-oidc-aws-auth|ADR-0010]], [[ADR-0011-security-model-mtls-oauth-introspection|ADR-0011]].
+For context when reading the reference codebase (`opda-lr-facade/raidiam/`), these are areas where our setup is deliberately tighter. When adopting Raidiam patterns wholesale, double-check none of these regressions creep back in. Several of these are recorded as decisions — see [[ADR-0004|ADR-0004-public-ca-server-cert]], [[ADR-0006|ADR-0006-provenance-rsa-sha256-jcs]], [[ADR-0010|ADR-0010-github-oidc-aws-auth]], [[ADR-0011|ADR-0011-security-model-mtls-oauth-introspection]].
 
 | Issue | Raidiam | Ours |
 |---|---|---|
@@ -383,3 +383,11 @@ the console but **cannot be expressed via `aws_lambda_permission`** (no arbitrar
 Condition support), so it is un-IaC-able and lost on recreate. Expose services
 the estate way instead: private API Gateway + a shared-proxy route — see
 [ADR-0012](ADR-0012-self-hosted-auth-stub) for the auth stub's `/auth` route.
+
+## Wiki piped-link order (gollum ≠ MediaWiki)
+
+GitHub wiki piped links are `[[display text|Target-Page]]` — **display first, target
+second**, the opposite of MediaWiki. Getting it backwards renders the page slug as
+the visible text and links to a nonexistent page — 48 such dead links existed
+wiki-wide until 2026-07-16. Also: piped links inside markdown TABLE cells break the
+table entirely — use relative md links `[text](Target-Page)` in tables.

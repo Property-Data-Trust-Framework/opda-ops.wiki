@@ -7,7 +7,7 @@
 
 Raidiam's portal generates discovery endpoint URLs from a baseUrl + version + a
 predefined path template per API family. Unversioned paths are not discoverable, so
-**all APIs must be versioned**. The shared proxy ([[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]])
+**all APIs must be versioned**. The shared proxy ([[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]])
 routes purely by first-path-segment prefix, so versioned paths must stay unambiguous
 across APIs.
 

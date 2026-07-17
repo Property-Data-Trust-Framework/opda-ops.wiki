@@ -24,7 +24,7 @@ aws ecs describe-services --cluster opda-shared-proxy-dev-cluster --services opd
 
 > P1 escape hatch; values are overwritten on the next deploy unless the GitHub secret
 > is also updated. Paths use `name_prefix` (`<name>-<env>`) post shared-VPC migration
-> ([[ADR-0007-shared-vpc-ssm|ADR-0007]]).
+> ([[ADR-0007|ADR-0007-shared-vpc-ssm]]).
 
 ```bash
 # Transport cert (Raidiam-issued; outbound mTLS to introspection — server TLS is the Let's Encrypt cert per ADR-0004)

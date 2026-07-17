@@ -2,11 +2,11 @@
 
 - **Status:** Proposed (target state)
 - **Date recorded:** 2026-06-25
-- **Builds on:** [[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]]
+- **Builds on:** [[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]]
 
 ## Context
 
-The shared ECS mTLS proxy ([[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]]) is a
+The shared ECS mTLS proxy ([[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]]) is a
 custom layer we own and operate. AWS Application Load Balancer has supported mutual
 TLS natively since late 2023. Once the custom domain is stable, the proxy becomes
 removable.
@@ -31,7 +31,7 @@ Migrate TLS termination from the ECS proxy to an **AWS ALB**:
 - **Trade-off:** Regional API Gateways are publicly resolvable (not
   VPC-endpoint-only). The private API Gateway's network isolation is exchanged for a
   simpler topology; security is maintained by **mTLS at the ALB + OAuth2 token
-  introspection at the Lambda authorizer** ([[ADR-0011-security-model-mtls-oauth-introspection|ADR-0011]]).
+  introspection at the Lambda authorizer** ([[ADR-0011|ADR-0011-security-model-mtls-oauth-introspection]]).
   **Acceptable for this use case; not appropriate where network isolation is a hard
   compliance requirement.**
 

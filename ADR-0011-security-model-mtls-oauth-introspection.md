@@ -14,7 +14,7 @@ OAuth2. This is the foundational security decision the rest of the architecture
 Enforce security in two layers:
 
 1. **Client mTLS at the edge** (the shared ECS proxy today; the ALB under
-   [[ADR-0003-alb-native-mtls-regional-apigw|ADR-0003]]). The proxy uses
+   [[ADR-0003|ADR-0003-alb-native-mtls-regional-apigw]]). The proxy uses
    **`tls.VerifyClientCertIfGiven`** — it *always requests* a client cert and
    verifies it if present, which lets NLB health checkers (which present no cert)
    through while still enforcing mTLS for real traffic. (An earlier
@@ -22,7 +22,7 @@ Enforce security in two layers:
    request meant no cert was requested at all on the raw NLB hostname.)
 2. **OAuth2 token introspection at a Lambda authorizer.** The authorizer introspects
    the bearer token against Raidiam (cert-bound, via
-   [[ADR-0005-private-key-jwt-rs256|ADR-0005]]) and surfaces the token scopes into
+   [[ADR-0005|ADR-0005-private-key-jwt-rs256]]) and surfaces the token scopes into
    the request context for the service Lambda's scope filter.
 
 The API Gateway resource policy is additionally conditioned on the VPC endpoint

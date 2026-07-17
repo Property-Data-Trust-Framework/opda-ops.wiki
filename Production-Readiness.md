@@ -37,7 +37,7 @@ In rough priority order:
    all API GWs (`arn:aws:execute-api:eu-west-2:<account>:*`), a deliberate workaround
    for the circular dep (authorizer must exist before the API GW). Tighten to the
    specific API GW execution ARN once stable, or break the circular dep with a
-   two-phase apply / `depends_on`. See [[ADR-0011-security-model-mtls-oauth-introspection|ADR-0011]].
+   two-phase apply / `depends_on`. See [[ADR-0011|ADR-0011-security-model-mtls-oauth-introspection]].
 4. **Missing `ignore_changes = [value]` on HMLR SSM resources** —
    `opda-lr-facade/terraform/ssm.tf` has no lifecycle block on the HMLR cert/key SSM
    resources, so an out-of-band rotation gets clobbered by the next `terraform apply`.
@@ -58,7 +58,7 @@ Closed since first drafted: the compiled `opda-lr-facade` binary previously comm
 ## Pre-conditions for ephemeral environments (deferred)
 
 The architecture is **kept compatible** with ephemeral environments (NLB name length
-checked, ECR sharing confirmed — see [[ADR-0007-shared-vpc-ssm|ADR-0007]]), but the
+checked, ECR sharing confirmed — see [[ADR-0007|ADR-0007-shared-vpc-ssm]]), but the
 following must close before turning them on:
 
 | Item | Detail |

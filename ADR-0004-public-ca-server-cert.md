@@ -33,7 +33,7 @@ Raidiam `rtstransport.*` cert **exclusively** for outbound Raidiam mTLS:
   challenge via a Route53 TXT record (no HTTP server, works before deploy). Stored
   in SSM / GitHub secrets exactly like today's transport cert; zero proxy/Terraform
   changes.
-- **Later (ALB):** **ACM** (free, auto-renews) once on [[ADR-0003-alb-native-mtls-regional-apigw|ADR-0003]].
+- **Later (ALB):** **ACM** (free, auto-renews) once on [[ADR-0003|ADR-0003-alb-native-mtls-regional-apigw]].
 - Server and transport certs use **separate SSM params** (`server_tls_*` vs
   `transport_*`); the proxy uses `server_tls_*` for inbound when set, the authorizer
   always reads `transport_*` for outbound.

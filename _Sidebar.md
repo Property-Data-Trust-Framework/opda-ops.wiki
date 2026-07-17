@@ -9,10 +9,10 @@
 - [[PDTF-Compliance]]
 
 **Cheatsheets**
-- [[Cheatsheet-AWS|AWS CLI]]
-- [[Cheatsheet-GH|GitHub CLI]]
-- [[Cheatsheet-Git|Git]]
-- [[Cheatsheet-Terraform|Terraform]]
+- [[AWS CLI|Cheatsheet-AWS]]
+- [[GitHub CLI|Cheatsheet-GH]]
+- [[Git|Cheatsheet-Git]]
+- [[Terraform|Cheatsheet-Terraform]]
 
 ---
 *Edit any page in-browser. Editing **Onboarding** auto-rebuilds the PDF.*

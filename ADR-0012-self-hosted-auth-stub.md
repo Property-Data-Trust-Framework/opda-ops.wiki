@@ -7,9 +7,9 @@
 
 Every runtime dependency on the Raidiam trust framework is perimeter-shaped: the
 per-API Lambda authorizer introspects bearer tokens against Raidiam
-([[ADR-0011-security-model-mtls-oauth-introspection|ADR-0011]]), and consumers (BFF,
+([[ADR-0011|ADR-0011-security-model-mtls-oauth-introspection]]), and consumers (BFF,
 Bruno) mint tokens from the Raidiam directory using Raidiam-issued transport certs
-([[ADR-0005-private-key-jwt-rs256|ADR-0005]]). The service apps themselves make no
+([[ADR-0005|ADR-0005-private-key-jwt-rs256]]). The service apps themselves make no
 Raidiam calls. Raidiam access is sponsor-gated and the transport certs expire on
 their own clock, so the sandbox needs to outlive the Raidiam relationship — and
 ideally demo with zero external dependencies at all.

@@ -1,6 +1,6 @@
 # ADR-0001: Start with self-contained per-API stacks
 
-- **Status:** Superseded by [[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]]
+- **Status:** Superseded by [[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]]
 - **Date recorded:** 2026-06-25 (decision taken early in the project, single-service → seven APIs)
 
 ## Context
@@ -29,7 +29,7 @@ image.
 - The per-API NLB hostnames (`opda-*-dev-<random>.elb.eu-west-2.amazonaws.com`)
   could not carry a custom domain, and the Raidiam-issued transport cert presented
   as a server cert fails hostname validation — both of which forced the move to
-  [[ADR-0002-shared-nlb-path-routing-proxy|ADR-0002]] / [[ADR-0004-public-ca-server-cert|ADR-0004]].
+  [[ADR-0002|ADR-0002-shared-nlb-path-routing-proxy]] / [[ADR-0004|ADR-0004-public-ca-server-cert]].
 
 ## Alternatives considered
 

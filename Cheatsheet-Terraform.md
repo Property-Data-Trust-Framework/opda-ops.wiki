@@ -1,7 +1,7 @@
 # Cheatsheet: Terraform
 
 Paste-ready Terraform commands. Per-repo IAM lives in `terraform/iam/` with its own
-state file ([[ADR-0010-github-oidc-aws-auth|ADR-0010]]); a `terraform destroy` on an
+state file ([[ADR-0010|ADR-0010-github-oidc-aws-auth]]); a `terraform destroy` on an
 environment does **not** delete the GitHub Actions role.
 
 ## Recreate the per-repo GitHub Actions IAM role (when accidentally deleted)

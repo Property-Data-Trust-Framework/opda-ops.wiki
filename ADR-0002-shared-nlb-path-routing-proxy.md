@@ -2,18 +2,18 @@
 
 - **Status:** Accepted (current architecture)
 - **Date recorded:** 2026-06-25 (consolidation driven by the custom-domain effort)
-- **Supersedes:** [[ADR-0001-per-api-self-contained-stacks|ADR-0001]]
-- **Partially superseded by (target):** [[ADR-0003-alb-native-mtls-regional-apigw|ADR-0003]]
+- **Supersedes:** [[ADR-0001|ADR-0001-per-api-self-contained-stacks]]
+- **Partially superseded by (target):** [[ADR-0003|ADR-0003-alb-native-mtls-regional-apigw]]
 
 ## Context
 
 A custom domain was in flight (pending organisational approval). This surfaced two
 problems at once:
 
-1. The per-API auto-generated hostnames ([[ADR-0001-per-api-self-contained-stacks|ADR-0001]])
+1. The per-API auto-generated hostnames ([[ADR-0001|ADR-0001-per-api-self-contained-stacks]])
    needed to converge onto one name.
 2. Raidiam confirmed the server transport cert must be a public-CA cert with a
-   valid hostname SAN — one hostname to certify (see [[ADR-0004-public-ca-server-cert|ADR-0004]]).
+   valid hostname SAN — one hostname to certify (see [[ADR-0004|ADR-0004-public-ca-server-cert]]).
 
 Per-API stacks also grew cost linearly.
 
@@ -42,7 +42,7 @@ Lambdas are left untouched.
 
 > **Update (2026-07):** two notes on the implemented state. (1) Route prefixes are
 > now versioned two-segment paths (`/v1/uprn`, `/v1/documents`, … — see
-> [[ADR-0008-api-versioning|ADR-0008]]), each stored as a discrete SSM param under
+> [[ADR-0008|ADR-0008-api-versioning]]), each stored as a discrete SSM param under
 > `/opda/proxy/routes/*` carrying `{prefix, target}` JSON, rather than the single
 > illustrative table shown above. (2) **`opda-competition-api` is an exception**: it
 > retains its own dedicated mtls-proxy stack (`terraform/mtls_proxy.tf`) rather than
@@ -54,4 +54,4 @@ Lambdas are left untouched.
   and cost grows linearly.
 - **Jump straight to ALB-native mTLS** — deferred until the domain is stable; it
   also requires moving API Gateways to Regional. Captured as the target state in
-  [[ADR-0003-alb-native-mtls-regional-apigw|ADR-0003]].
+  [[ADR-0003|ADR-0003-alb-native-mtls-regional-apigw]].

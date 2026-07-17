@@ -13,7 +13,7 @@ Living documentation for the **Open Property Data Association** smart property p
 - **[[Production-Readiness]]** — go-live gap register + ephemeral-environment pre-conditions.
 
 **Cheatsheets** — paste-ready commands: [[AWS CLI|Cheatsheet-AWS]] ·
-[[Cheatsheet-GH|GitHub CLI]] · [[Cheatsheet-Git|Git]] · [[Cheatsheet-Terraform|Terraform]]
+[[GitHub CLI|Cheatsheet-GH]] · [[Git|Cheatsheet-Git]] · [[Terraform|Cheatsheet-Terraform]]
 
 ## How the docs work
 
