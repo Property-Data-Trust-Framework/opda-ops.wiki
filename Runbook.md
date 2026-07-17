@@ -133,6 +133,10 @@ Push to `main` to trigger the deploy. The pipeline builds the facade image, push
 
 The end-to-end path (assumes `opda-ops` already bootstrapped and `opda-shared-services` images exist in ECR):
 
+All commands below run from the **workspace root** — every repo-local script is
+location-independent (derives its paths from its own location), so no `cd`-ing
+around is needed.
+
 Set the repo name once before running any of the commands below:
 ```bash
 REPO=opda-<api>   # e.g. REPO=opda-epc-api
@@ -168,15 +172,14 @@ REPO=opda-<api>   # e.g. REPO=opda-epc-api
 
 3. Normalise the GUID-named cert files to canonical names:
    ```bash
-   cd $REPO && ./scripts/normalise-certs.sh
+   ./$REPO/scripts/normalise-certs.sh
    ```
 
-4. Apply per-repo IAM (separate state, lives in `terraform/iam/`):
+4. Apply per-repo IAM (separate state, lives in `terraform/iam/`; the script derives the repo name, bucket, and state key itself):
    ```bash
-   BUCKET="ops-terraform-state-$(aws sts get-caller-identity --query Account --output text)"
-   cd $REPO/terraform/iam && terraform init -reconfigure -backend-config="bucket=$BUCKET" -backend-config="region=eu-west-2" -backend-config="key=$REPO/iam/terraform.tfstate" && terraform apply
+   ./$REPO/scripts/update-iam.sh
    ```
-   > The IAM state and the main stack state are completely separate — re-applying IAM never touches deployed API resources.
+   > The IAM state and the main stack state are completely separate — re-applying IAM never touches deployed API resources. Same script for every future IAM change (new SSM params, policy updates) — always applied locally BEFORE CI needs it (the role can't grant itself permissions).
 
 5. Populate GitHub Actions secrets/variables for the `dev` environment:
    ```bash
@@ -188,7 +191,7 @@ REPO=opda-<api>   # e.g. REPO=opda-epc-api
 
 7. Once deployed, prepare the Bruno env (chains into `apply-bruno-env.sh`):
    ```bash
-   cd $REPO && ./scripts/prepare-bruno-env.sh --environment dev
+   ./$REPO/scripts/prepare-bruno-env.sh --environment dev
    ```
 
 8. Verify with Bruno (see "Token + Bruno verify" below).
