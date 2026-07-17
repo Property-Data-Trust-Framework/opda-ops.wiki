@@ -156,7 +156,7 @@ REPO=opda-<api>   # e.g. REPO=opda-epc-api
    Each API must have its **own** Raidiam application registration — the server signing key must match the registered client ID or introspection will fail. The client keys are the consumer identity used by Bruno and are the same across all APIs.
    The KID the Raidiam portal issues for the provenance cert is the `PROVENANCE_SIGNING_KID` GitHub variable.
 
-   > **`keys/server/tls/`** — not needed for shared-proxy APIs (all APIs live under `dev.api.smartpropdata.org.uk` which has a wildcard Let's Encrypt cert managed by the shared proxy). Only populate this folder if you are setting up a standalone API with its own custom domain.
+   > **`keys/server/tls/`** — no longer scaffolded (2026-07-16; it was a relic of the pre-shared-proxy era). Shared-proxy APIs never need it — all APIs live under `dev.api.smartpropdata.org.uk`, whose wildcard Let's Encrypt cert the shared proxy manages. Only if you are setting up a standalone API with its own custom domain: `mkdir -p keys/server/tls` and drop `tls.crt`/`tls.key` there (`setup-secrets.sh` picks them up automatically when present).
 
    > **Bootstrapping under STUB auth (after the Raidiam sandbox shutoff, ~2026-08 onwards)** —
    > the Raidiam portal steps above become impossible; none of them are needed:
