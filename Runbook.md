@@ -180,6 +180,11 @@ REPO=opda-<api>   # e.g. REPO=opda-epc-api
    ./$REPO/scripts/update-iam.sh
    ```
    > The IAM state and the main stack state are completely separate — re-applying IAM never touches deployed API resources. Same script for every future IAM change (new SSM params, policy updates) — always applied locally BEFORE CI needs it (the role can't grant itself permissions).
+   >
+   > **First-time bootstrap:** the script prints `github_actions_role_arn` on success — it must be set as the repo's `AWS_ROLE_ARN` secret or the first deploy fails with `Not authorized to perform sts:AssumeRoleWithWebIdentity` (role-missing, trust-mismatch, wrong-secret, and ID-pinned subject claims on new repos ALL produce that SAME error — triage in Cheatsheet-AWS + the Key-Learnings OIDC entry):
+   > ```bash
+   > gh secret set AWS_ROLE_ARN --env dev --repo Property-Data-Trust-Framework/$REPO --body "$(aws iam get-role --role-name $REPO-github-actions --query Role.Arn --output text)"
+   > ```
 
 5. Populate GitHub Actions secrets/variables for the `dev` environment:
    ```bash

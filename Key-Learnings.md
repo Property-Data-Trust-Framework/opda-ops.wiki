@@ -391,3 +391,16 @@ second**, the opposite of MediaWiki. Getting it backwards renders the page slug 
 the visible text and links to a nonexistent page — 48 such dead links existed
 wiki-wide until 2026-07-16. Also: piped links inside markdown TABLE cells break the
 table entirely — use relative md links `[text](Target-Page)` in tables.
+
+## OIDC trust vs ID-pinned subject claims (new repos ≠ old repos)
+
+Newly-created repos get **immutable OIDC subject claims** — the `sub` GitHub sends is
+`repo:Org@<org-id>/repo@<repo-id>:…`, NOT the legacy `repo:Org/repo:…` that older
+(transferred) repos still send. An IAM trust built from the display name then fails
+with the generic `Not authorized to perform sts:AssumeRoleWithWebIdentity` — while
+`terraform plan` says "no changes", because the config was never wrong; GitHub's
+behaviour changed. Source of truth for what a repo actually sends:
+`gh api repos/<org>/<repo>/actions/oidc/customization/sub` (`.sub_claim_prefix`).
+`bootstrap-api.sh` now derives the trust identity from that API; for hand-built
+repos, put the prefix (minus `repo:`) into `terraform/iam/terraform.tfvars`
+`github_repo` and re-run `./scripts/update-iam.sh`.
