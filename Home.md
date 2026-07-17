@@ -12,7 +12,7 @@ Living documentation for the **Open Property Data Association** smart property p
 - **[[Decisions]]** — Architecture Decision Records (ADRs): *why* the build is shaped this way.
 - **[[Production-Readiness]]** — go-live gap register + ephemeral-environment pre-conditions.
 
-**Cheatsheets** — paste-ready commands: [[Cheatsheet-AWS|AWS CLI]] ·
+**Cheatsheets** — paste-ready commands: [[AWS CLI|Cheatsheet-AWS]] ·
 [[Cheatsheet-GH|GitHub CLI]] · [[Cheatsheet-Git|Git]] · [[Cheatsheet-Terraform|Terraform]]
 
 ## How the docs work
