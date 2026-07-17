@@ -372,3 +372,14 @@ VPC parity: we omit two endpoints Raidiam provisions (EC2, EventBridge) and don'
   read-only baseline material (not part of the public repos).
 - A **standalone OS Places Bruno collection** is kept for verifying the OS API key against
   `api.os.uk` directly before involving the OPDA stack.
+
+## Lambda Function URLs need a non-standard extra grant on this account
+
+A Function URL with `authorization_type = NONE` and the documented public
+`lambda:InvokeFunctionUrl` resource policy still returns `{"Message":"Forbidden"}`.
+This account additionally requires a public `lambda:InvokeFunction` statement
+conditioned on `lambda:InvokedViaFunctionUrl: true` — which works when added in
+the console but **cannot be expressed via `aws_lambda_permission`** (no arbitrary
+Condition support), so it is un-IaC-able and lost on recreate. Expose services
+the estate way instead: private API Gateway + a shared-proxy route — see
+[ADR-0012](ADR-0012-self-hosted-auth-stub) for the auth stub's `/auth` route.
