@@ -141,4 +141,4 @@ Full first-time bootstrap, teardown, and Raidiam org-migration procedures are in
 ---
 
 *Maintained in the `opda-ops` wiki. Edits here automatically rebuild the onboarding PDF
-([download the latest](../../releases/download/docs/onboarding.pdf)).*
+([download the latest](https://github.com/Property-Data-Trust-Framework/opda-ops/releases/download/docs/onboarding.pdf)).*

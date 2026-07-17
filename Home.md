@@ -6,7 +6,7 @@ Living documentation for the **Open Property Data Association** smart property p
 ## Pages
 
 - **[[Onboarding]]** — start here if you're new. Also published as a
-  [downloadable PDF](../../releases/download/docs/onboarding.pdf) (auto-generated on every edit).
+  [downloadable PDF](https://github.com/Property-Data-Trust-Framework/opda-ops/releases/download/docs/onboarding.pdf) (auto-generated on every edit).
 - **[[Runbook]]** — exact operational commands: deploy, bootstrap, verify, rotate, teardown.
 - **[[Key-Learnings]]** — the hard-won gotchas: the things that bit us, by area.
 - **[[Decisions]]** — Architecture Decision Records (ADRs): *why* the build is shaped this way.

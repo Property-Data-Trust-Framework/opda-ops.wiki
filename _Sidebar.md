@@ -1,7 +1,7 @@
 ### OPDA Ops Wiki
 
 - [[Home]]
-- [[Onboarding]]  📄 [PDF](../../releases/download/docs/onboarding.pdf)
+- [[Onboarding]]  📄 [PDF](https://github.com/Property-Data-Trust-Framework/opda-ops/releases/download/docs/onboarding.pdf)
 - [[Runbook]]
 - [[Key-Learnings]]
 - [[Decisions]] (ADRs)
