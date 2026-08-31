@@ -34,3 +34,4 @@ see **[[Key-Learnings]]**. For procedures, see **[[Runbook]]**.
 | [0010](ADR-0010-github-oidc-aws-auth) | GitHub OIDC for AWS CI auth — no long-lived credentials | Accepted |
 | [0011](ADR-0011-security-model-mtls-oauth-introspection) | Security model: mTLS at the edge + OAuth2 introspection in a Lambda authorizer | Accepted |
 | [0012](ADR-0012-self-hosted-auth-stub) | Self-hosted auth stub replaces the Raidiam directory; DISCONNECTED_MODE flag | Accepted |
+| [0013](ADR-0013-wallet-credential-verification) | BFF-hosted OpenID4VP wallet credential verification | Accepted (scaffolded, undeployed) |

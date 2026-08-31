@@ -168,3 +168,51 @@ aws s3 cp "s3://$BUCKET/index.html" - | grep -c headlower            # ORIGIN (S
 aws cloudfront get-distribution-config --id "$DIST_ID" --query 'DistributionConfig.{Root:DefaultRootObject,Behaviors:CacheBehaviors.Items[].PathPattern,DefaultTTL:DefaultCacheBehavior}'
 aws s3api head-object --bucket "$BUCKET" --key index.html --query '{LastModified:LastModified,CacheControl:CacheControl,ContentType:ContentType}'
 ```
+
+## Demo SPA — diagnose 502 from BFF (opda-demo-bff), esp. suspected mTLS/LE cert expiry
+
+Log group `/aws/lambda/opda-demo-bff-dev` carries BOTH Lambda execution logs and API Gateway
+access logs (single `aws_cloudwatch_log_group.app` resource, see `api_gateway.tf`). BFF calls
+upstream via `OPDA_API_BASE_URL=https://dev.api.smartpropdata.org.uk` (the shared mTLS proxy),
+using a client cert/key pulled from SSM at request time — an unhandled TLS exception in the
+Lambda surfaces to the SPA as a bare 502 from API Gateway (`Apigw-Requestid` header present,
+no CloudFront cache hit).
+
+```bash
+# 1. Reproduce + capture a fresh Apigw-Requestid to grep for in step 2
+curl -sv https://ext.smartpropdata.org.uk/demo-api/address?q=test 2>&1 | grep -i apigw-requestid
+
+# 2. Tail BFF Lambda + API Gateway access logs live
+aws logs tail /aws/lambda/opda-demo-bff-dev --follow --since 30m --region eu-west-2
+
+# 3. Search recent history for cert/TLS failures specifically (OR-matched terms)
+aws logs tail /aws/lambda/opda-demo-bff-dev --since 6h --region eu-west-2 --filter-pattern "?Exception ?SSL ?TLS ?certificate ?handshake ?expired ?CertificateException"
+
+# 4. Shared mTLS proxy health (BFF's upstream — LE cert on api.smartpropdata.org.uk terminates here)
+aws ecs describe-services --cluster opda-shared-proxy-dev-cluster --services opda-shared-proxy-dev-service --region eu-west-2 --query 'services[0].{running:runningCount,pending:pendingCount,desired:desiredCount,events:events[0:3]}'
+
+# 5. Tail the proxy's own logs for TLS/handshake errors
+aws logs tail /ecs/opda-shared-proxy-dev --follow --since 30m --region eu-west-2
+
+# 6. Pull the BFF's outbound client cert from SSM and check its real expiry (NOT the LE server cert)
+aws ssm get-parameter --name /opda-demo-bff-dev/opda_client_cert --region eu-west-2 --query Parameter.Value --output text | openssl x509 -noout -dates -subject
+
+# 7. Check CloudFront's ACM cert (auto-renews via DNS validation — confirm validation CNAMEs still exist in Route53 if this is ISSUED but not renewing)
+aws acm list-certificates --region us-east-1 --query "CertificateSummaryList[?DomainName=='ext.smartpropdata.org.uk']"
+
+# 8. Real (non-MITM'd) cert expiry on the live hosts -- run from a normal machine, NOT the sandbox (its outbound TLS is intercepted by a Docker Sandboxes Proxy CA so x509 dates read back as the proxy's own fake cert, not the real one)
+openssl s_client -connect dev.api.smartpropdata.org.uk:443 -servername dev.api.smartpropdata.org.uk </dev/null 2>/dev/null | openssl x509 -noout -dates -subject
+openssl s_client -connect matls-opda-lr-facade-dev.opda.info:443 -servername matls-opda-lr-facade-dev.opda.info </dev/null 2>/dev/null | openssl x509 -noout -dates -subject
+
+# 9. Rule out the DISCONNECTED_MODE fixture fallback (ADR-0012) as the source of the dummy-data half of the symptom, separate from the 502s
+gh variable get DISCONNECTED_MODE --env dev --repo Property-Data-Trust-Framework/opda-demo-bff
+```
+
+**2026-08-06 investigation note:** local repo copies of the two manually-rotated Let's Encrypt
+server certs (90-day, certbot, NOT auto-renewing) are `opda-competition-api/keys/server/tls/tls.crt`
+(CN=`matls-opda-competition-api-dev.opda.info`, expires 2026-08-12) and
+`opda-ops/keys/server/tls/tls.crt` (CN=`api.smartpropdata.org.uk`, expires 2026-08-18) — both
+still valid as of today but within days of expiry, and unverifiable as *actually deployed* from
+this sandbox (see step 8 caveat). Curling the live endpoint directly reproduced a genuine 502
+from API Gateway (real `Apigw-Requestid`, real CloudFront headers) — treat step 1-2 as the
+highest-signal starting point over guessing at cert expiry.

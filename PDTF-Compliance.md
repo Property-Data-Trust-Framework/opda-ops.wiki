@@ -47,11 +47,19 @@ from the merged BFF pack and keeps its standalone endpoint.
 ## Conformance validation
 
 The outputs are validated against the schemas repo's own ajv validator by
-`opda-ops/tools/pdtf-validate` (run locally with `npm ci && node validate.js`; also runs in CI via
-`.github/workflows/pdtf-validate.yml` on PRs, pushes and a weekly upstream-drift check). All four
-APIs validate with **zero structural errors** — EPC/Council Tax against the core schema, MRA against
-the `nts2023` overlay, and the facade against `oc1v21` with zero completeness gaps. This tool caught
-a real nesting bug (`coalMining` mis-nested under `groundStability`) that unit tests could not.
+`opda-ops/tools/pdtf-validate` (run locally with `npm ci && node validate.js`). A GitHub Actions
+workflow (`.github/workflows/pdtf-validate.yml`) also runs it, but **corrected here — the earlier
+version of this paragraph overstated its reach**: its push/PR triggers only fire on changes to the
+tool's own code inside `opda-ops`, not on a push or PR to any individual API repo (none of which
+reference it — checked by grepping every workflow file on the platform). Only the weekly
+upstream-drift run is unconditional. The tool also validates hand-maintained representative sample
+payloads written into `validate.js` to mirror each mapper's output, **not** each API's actual live
+response — the tool's own README says as much, and recommends validating a real captured response
+as the stronger version of this check (not yet done). With that scope understood: all four APIs'
+samples currently validate with **zero structural errors** — EPC/Council Tax against the core
+schema, MRA against the `nts2023` overlay, and the facade against `oc1v21` with zero completeness
+gaps. This tool caught a real nesting bug (`coalMining` mis-nested under `groundStability`) that
+unit tests could not.
 
 ## Known blockers (deferred, stakeholder-gated)
 
